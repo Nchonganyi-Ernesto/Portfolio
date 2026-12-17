@@ -74,7 +74,7 @@ export default function CursorFollower({ theme = 'light' }) {
       // Check if hovering over clickable / interactive elements
       const target = e.target;
       const interactive = target && target.closest && target.closest(
-        'a, button, input, textarea, select, [role="button"], .project-card, .social-pill, .service-card, .filter-chip, .talk-btn, .hamburger-btn, .mobile-nav-link, .nav-link'
+        'a, button, input, textarea, select, [role="button"], .project-card, .folder-card, .social-pill, .service-card, .filter-chip, .talk-btn, .hamburger-btn, .mobile-nav-link, .nav-link'
       );
       isHovering = !!interactive;
     };

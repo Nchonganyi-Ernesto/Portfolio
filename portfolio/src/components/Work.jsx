@@ -1,17 +1,49 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import './Work.css';
 import { projectsData } from '../data/projectsData';
+import { getProjectFolders } from '../data/projectFolders';
+import ProjectFolderCard from './ProjectFolderCard';
+
+const FILTER_OPTIONS = ['All', 'Real Project', 'Exploration'];
 
 export default function Work({ onSelectProject, isStandalonePage = false }) {
   const [activeFilter, setActiveFilter] = useState('All');
   const [isHeaderVisible, setIsHeaderVisible] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Home page folder showcase state
+  const [openFolderId, setOpenFolderId] = useState(null);
+  const [visibleFolders, setVisibleFolders] = useState({});
+
+  // Standalone /work page card reveal state
   const [isPair1Visible, setIsPair1Visible] = useState(false);
   const [isPair2Visible, setIsPair2Visible] = useState(false);
   const [mobileVisibleCards, setMobileVisibleCards] = useState({});
-  const [isMobile, setIsMobile] = useState(false);
 
   const headerRef = useRef(null);
+  const folderRefs = useRef({});
   const cardRefs = useRef({});
+
+  // Derived data for Home folders vs Standalone cards
+  const projectFolders = useMemo(
+    () => getProjectFolders(projectsData, activeFilter),
+    [activeFilter]
+  );
+
+  const filteredProjects = useMemo(
+    () =>
+      activeFilter === 'All'
+        ? projectsData
+        : projectsData.filter(
+            (project) => (project.projectType || project.category) === activeFilter
+          ),
+    [activeFilter]
+  );
+
+  const totalVisibleProjects = useMemo(
+    () => projectFolders.reduce((sum, folder) => sum + folder.projects.length, 0),
+    [projectFolders]
+  );
 
   // Detect mobile viewport (<= 868px)
   useEffect(() => {
@@ -23,7 +55,7 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // 1. Header Observer
+  // 1. Header Observer (shared by Home and Standalone page)
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -42,9 +74,50 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
     return () => observer.disconnect();
   }, []);
 
-  // 2. Desktop Pair 1 Observer (First two cards: BloodLink & Pharma-Scout)
+  // 2. Home Page Folder Reveal Observer
   useEffect(() => {
-    if (isMobile) return;
+    if (isStandalonePage) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const folderId = entry.target.dataset.folderId;
+            if (folderId) {
+              setVisibleFolders((prev) => ({ ...prev, [folderId]: true }));
+              observer.unobserve(entry.target);
+            }
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '-8% 0px -16% 0px' }
+    );
+
+    projectFolders.forEach((folder) => {
+      const el = folderRefs.current[folder.id];
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [isStandalonePage, projectFolders]);
+
+  // Close open folder on outside click/tap (helpful on touch devices)
+  useEffect(() => {
+    if (isStandalonePage || !openFolderId) return;
+
+    const handleOutsidePointerDown = (e) => {
+      if (!e.target.closest('.folder-card')) {
+        setOpenFolderId(null);
+      }
+    };
+
+    document.addEventListener('pointerdown', handleOutsidePointerDown);
+    return () => document.removeEventListener('pointerdown', handleOutsidePointerDown);
+  }, [isStandalonePage, openFolderId]);
+
+  // 3. Standalone Page Desktop Pair 1 Observer (First two cards: BloodLink & Pharma-Scout)
+  useEffect(() => {
+    if (!isStandalonePage || isMobile) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -60,11 +133,11 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
     if (cardRefs.current['pharmascout']) observer.observe(cardRefs.current['pharmascout']);
 
     return () => observer.disconnect();
-  }, [isMobile, activeFilter]);
+  }, [isStandalonePage, isMobile, activeFilter]);
 
-  // 3. Desktop Pair 2 Observer (Second two cards: KSearch & FoodBistro)
+  // 4. Standalone Page Desktop Pair 2 Observer (Second two cards: KSearch & FoodBistro)
   useEffect(() => {
-    if (isMobile) return;
+    if (!isStandalonePage || isMobile) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -80,11 +153,11 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
     if (cardRefs.current['foodbistro']) observer.observe(cardRefs.current['foodbistro']);
 
     return () => observer.disconnect();
-  }, [isMobile, activeFilter]);
+  }, [isStandalonePage, isMobile, activeFilter]);
 
-  // 4. Mobile Independent Per-Card Observer (Triggers each card ONLY when centrally visible)
+  // 5. Standalone Page Mobile Per-Card Observer
   useEffect(() => {
-    if (!isMobile) return;
+    if (!isStandalonePage || !isMobile) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -98,10 +171,7 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
           }
         });
       },
-      {
-        threshold: 0.15,
-        rootMargin: '-10% 0px -20% 0px'
-      }
+      { threshold: 0.15, rootMargin: '-10% 0px -20% 0px' }
     );
 
     Object.values(cardRefs.current).forEach((el) => {
@@ -109,12 +179,9 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
     });
 
     return () => observer.disconnect();
-  }, [isMobile, activeFilter]);
+  }, [isStandalonePage, isMobile, activeFilter]);
 
-  const filteredProjects = activeFilter === 'All'
-    ? projectsData
-    : projectsData.filter((project) => (project.projectType || project.category) === activeFilter);
-
+  // Navigation & folder handlers
   const handleCardClick = (project) => {
     if (onSelectProject) {
       onSelectProject(project);
@@ -123,9 +190,32 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
     }
   };
 
+  const handleFilterChange = (filter) => {
+    setActiveFilter(filter);
+    setOpenFolderId(null);
+  };
+
+  const handleOpenFolder = (folderId) => {
+    setOpenFolderId(folderId);
+  };
+
+  const handleCloseFolder = (folderId) => {
+    setOpenFolderId((prev) => (prev === folderId ? null : prev));
+  };
+
+  const handleToggleFolder = (folderId) => {
+    setOpenFolderId((prev) => (prev === folderId ? null : folderId));
+  };
+
+  const folderSummaryLabel = `${projectFolders.length} ${
+    projectFolders.length === 1 ? 'FOLDER' : 'FOLDERS'
+  }, ${totalVisibleProjects} ${totalVisibleProjects === 1 ? 'PROJECT' : 'PROJECTS'}`;
+
   return (
-    <section 
-      className={`work-section ${isStandalonePage ? 'work-page-standalone' : 'work-section-home'} ${isHeaderVisible ? 'in-view' : ''}`} 
+    <section
+      className={`work-section ${
+        isStandalonePage ? 'work-page-standalone' : 'work-section-home'
+      } ${isHeaderVisible ? 'in-view' : ''}`}
       id="work"
     >
       <div className="work-container">
@@ -133,10 +223,8 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
           <>
             {/* Dedicated Work Page Hero Header with Centered Fading Grid Lines */}
             <header className="work-hero-header" ref={headerRef}>
-              {/* Center Grid Lines with Fading Edges (Affects Hero Section Only) */}
               <div className="work-grid-lines" aria-hidden="true" />
 
-              {/* Left Column: Eyebrow + Huge Title + Left Subtext */}
               <div className="work-hero-left">
                 <div className="work-code-tag">
                   <span className="code-bracket">&lt;/</span>
@@ -147,12 +235,12 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
                 <h1 className="work-hero-title">Selected Work</h1>
 
                 <p className="work-hero-subtext">
-                  A curated index of production applications, mission-critical healthcare networks, and experimental software systems engineered for real-world impact.
+                  A curated index of production applications, mission-critical healthcare networks,
+                  and experimental software systems engineered for real-world impact.
                 </p>
               </div>
             </header>
 
-            {/* Horizontal Line Below Hero Header */}
             <div className="work-hero-divider" aria-hidden="true" />
           </>
         ) : (
@@ -162,14 +250,14 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
           </div>
         )}
 
-        {/* Filter Navigation Bar */}
+        {/* Filter Navigation Bar (Maintained for both Home & Standalone views) */}
         <div className="work-controls">
           <div className="filter-tabs">
-            {['All', 'Real Project', 'Exploration'].map((filter) => (
+            {FILTER_OPTIONS.map((filter) => (
               <button
                 key={filter}
                 className={`filter-tab ${activeFilter === filter ? 'active' : ''}`}
-                onClick={() => setActiveFilter(filter)}
+                onClick={() => handleFilterChange(filter)}
               >
                 {filter}
               </button>
@@ -200,105 +288,131 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
           </a>
         </div>
 
-        {/* 2x2 Project Cards Grid (1-Column on Mobile) */}
-        <div className="projects-grid">
-          {filteredProjects.map((project, index) => {
-            const originalIndex = projectsData.findIndex((p) => p.id === project.id);
-            const isFirstPair = originalIndex < 2;
+        {/* Home Page: Interactive 3D Folder Showcase */}
+        {!isStandalonePage ? (
+          <div className="work-folders-wrapper">
+            <p className="work-folders-eyebrow">{folderSummaryLabel}</p>
 
-            // On mobile: each card is 100% independent and only animates when it is centrally visible
-            // On desktop: first two cards animate together, second two cards animate together independently
-            const isAnimated = isMobile 
-              ? !!mobileVisibleCards[project.id]
-              : (isFirstPair ? isPair1Visible : isPair2Visible);
+            <div
+              className={`project-folders-grid ${
+                projectFolders.length === 1 ? 'single-folder' : ''
+              }`}
+            >
+              {projectFolders.map((folder, index) => (
+                <ProjectFolderCard
+                  key={folder.id}
+                  folder={folder}
+                  isOpen={openFolderId === folder.id}
+                  isVisible={Boolean(visibleFolders[folder.id])}
+                  staggerDelay={isMobile ? 0 : index * 0.16}
+                  cardRef={(el) => {
+                    folderRefs.current[folder.id] = el;
+                  }}
+                  onOpen={handleOpenFolder}
+                  onClose={handleCloseFolder}
+                  onToggle={handleToggleFolder}
+                  onSelectProject={handleCardClick}
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
+          /* Standalone /work Page: Full 2x2 Detailed Project Cards Grid */
+          <div className="projects-grid">
+            {filteredProjects.map((project, index) => {
+              const originalIndex = projectsData.findIndex((p) => p.id === project.id);
+              const isFirstPair = originalIndex < 2;
 
-            // On mobile: zero delay so each card animates promptly upon reaching center
-            // On desktop: subtle stagger between cards in the same pair
-            const staggerDelay = isMobile ? 0 : ((index % 2) * 0.22);
+              const isAnimated = isMobile
+                ? !!mobileVisibleCards[project.id]
+                : isFirstPair
+                ? isPair1Visible
+                : isPair2Visible;
 
-            return (
-              <article 
-                key={project.id} 
-                ref={(el) => { cardRefs.current[project.id] = el; }}
-                data-project-id={project.id}
-                className={`project-card ${isAnimated ? 'is-animated' : ''}`}
-                style={{
-                  transitionDelay: `${staggerDelay}s`
-                }}
-              >
-                {/* Clickable Image Container revealing Eye View Icon on hover */}
-                <div
-                  className="project-image-wrapper"
-                  onClick={() => handleCardClick(project)}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`View full case study of ${project.title}`}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleCardClick(project);
-                    }
+              const staggerDelay = isMobile ? 0 : (index % 2) * 0.22;
+
+              return (
+                <article
+                  key={project.id}
+                  ref={(el) => {
+                    cardRefs.current[project.id] = el;
+                  }}
+                  data-project-id={project.id}
+                  className={`project-card ${isAnimated ? 'is-animated' : ''}`}
+                  style={{
+                    transitionDelay: `${staggerDelay}s`,
                   }}
                 >
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="project-img"
-                    loading="lazy"
-                  />
-
-                  {/* Modern View Icon Badge appearing on hover */}
-                  <div 
-                    className="project-view-badge"
-                    aria-label={`View details of ${project.title}`}
+                  <div
+                    className="project-image-wrapper"
+                    onClick={() => handleCardClick(project)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View full case study of ${project.title}`}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleCardClick(project);
+                      }
+                    }}
                   >
-                    <svg
-                      className="view-icon-svg"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      className="project-img"
+                      loading="lazy"
+                    />
+
+                    <div
+                      className="project-view-badge"
+                      aria-label={`View details of ${project.title}`}
                     >
-                      <path d="M2 12s3-7 10-7 7 7 7 7-3 7-10 7-10-7-10-7Z"></path>
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                    <span className="view-badge-label">View Project</span>
-                  </div>
-                </div>
-
-                {/* Card Meta Content */}
-                <div className="project-info">
-                  <h3 className="project-title">
-                    <button
-                      type="button"
-                      className="project-title-btn"
-                      onClick={() => handleCardClick(project)}
-                    >
-                      {project.title}
-                    </button>
-                  </h3>
-
-                  <p className="project-desc">{project.description}</p>
-
-                  {/* Footer with Full Tech Stack Tags */}
-                  <div className="project-card-footer">
-                    <div className="project-tags">
-                      {project.tags.map((tag, tIdx) => (
-                        <span key={tIdx} className="tech-pill">
-                          {tag}
-                        </span>
-                      ))}
+                      <svg
+                        className="view-icon-svg"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M2 12s3-7 10-7 7 7 7 7-3 7-10 7-10-7-10-7Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                      <span className="view-badge-label">View Project</span>
                     </div>
                   </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+
+                  <div className="project-info">
+                    <h3 className="project-title">
+                      <button
+                        type="button"
+                        className="project-title-btn"
+                        onClick={() => handleCardClick(project)}
+                      >
+                        {project.title}
+                      </button>
+                    </h3>
+
+                    <p className="project-desc">{project.description}</p>
+
+                    <div className="project-card-footer">
+                      <div className="project-tags">
+                        {project.tags.map((tag, tIdx) => (
+                          <span key={tIdx} className="tech-pill">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

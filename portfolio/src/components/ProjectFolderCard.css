@@ -1,0 +1,666 @@
+/* ==========================================================================
+   Project Folder Showcase (Home Page Selected Work)
+   --------------------------------------------------------------------------
+   Sections:
+   1. Folder Grid & Summary Eyebrow
+   2. Folder Card Shell & Entrance Animation
+   3. Interactive Stage (Dot Matrix, Directory Bar, Ambient Glow)
+   4. 3D Folder Assembly (Back Plate, Fanned Preview Cards, Tilting Flap)
+   5. Folder Accent Themes (Rose & Sky)
+   6. Bottom Meta Footer (Title, Count Pill, Description)
+   7. Dark Mode Overrides ([data-theme="dark"])
+   8. Responsive Breakpoints & Reduced Motion
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Folder Grid & Summary Eyebrow
+   -------------------------------------------------------------------------- */
+.work-folders-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.work-folders-eyebrow {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #64748b;
+  margin: 0;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s,
+              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s;
+}
+
+.work-section.in-view .work-folders-eyebrow {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.project-folders-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  width: 100%;
+}
+
+/* Center cleanly when a filter narrows down to a single folder */
+.project-folders-grid.single-folder {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+}
+
+/* --------------------------------------------------------------------------
+   2. Folder Card Shell & Entrance Animation
+   -------------------------------------------------------------------------- */
+.folder-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 24px;
+  padding: 0.85rem 0.85rem 1.35rem 0.85rem;
+  box-shadow: 0 8px 28px -10px rgba(15, 23, 42, 0.07),
+              0 2px 6px rgba(15, 23, 42, 0.03);
+  cursor: pointer;
+  outline: none;
+  box-sizing: border-box;
+  opacity: 0;
+  transform: translateY(34px);
+  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.35s ease,
+              box-shadow 0.35s ease,
+              background-color 0.35s ease;
+  will-change: opacity, transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.folder-card.is-animated {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.folder-card.is-animated:hover,
+.folder-card.is-animated.is-open,
+.folder-card.is-animated:focus-visible {
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow: 0 22px 48px -14px rgba(15, 23, 42, 0.14),
+              0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.folder-card:focus-visible {
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.16),
+              0 18px 40px -12px rgba(15, 23, 42, 0.12);
+}
+
+/* --------------------------------------------------------------------------
+   3. Interactive Stage (Dot Matrix, Directory Bar, Ambient Glow)
+   -------------------------------------------------------------------------- */
+.folder-stage {
+  position: relative;
+  width: 100%;
+  height: 332px;
+  border-radius: 18px;
+  background-color: #f3f5f9;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.1) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 1.75rem;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.folder-stage-topbar {
+  position: absolute;
+  top: 1.1rem;
+  left: 1.25rem;
+  right: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.folder-path-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-index-text {
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+/* Fade out directory bar smoothly when cards fan up into the top space */
+.folder-card.is-open .folder-stage-topbar {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* Ambient accent bloom centered behind the folder */
+.folder-ambient-glow {
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  width: 280px;
+  height: 220px;
+  transform: translateX(-50%) scale(0.9);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--folder-glow) 0%, transparent 72%);
+  filter: blur(22px);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.folder-card.is-open .folder-ambient-glow {
+  opacity: 0.95;
+  transform: translateX(-50%) scale(1.12);
+}
+
+/* --------------------------------------------------------------------------
+   4. 3D Folder Assembly (Back Plate, Fanned Preview Cards, Tilting Flap)
+   -------------------------------------------------------------------------- */
+.folder-3d-assembly {
+  position: relative;
+  width: 214px;
+  height: 156px;
+  z-index: 3;
+  perspective: 950px;
+  --fan-spread-scale: 1;
+}
+
+/* Layer 1: Folder Back Plate */
+.folder-back-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  filter: drop-shadow(0 16px 24px rgba(15, 23, 42, 0.16));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folder-back-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Layer 2: Project Preview Cards Nested Inside Pocket */
+.folder-cards-fan {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.folder-preview-card {
+  position: absolute;
+  bottom: 4px;
+  width: 132px;
+  height: 162px;
+  padding: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.25);
+  transform-origin: bottom center;
+  transform: translate3d(var(--peek-x, 0px), var(--peek-y, -10px), 0)
+             rotate(var(--peek-rot, 0deg))
+             scale(0.74);
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--card-delay, 0s),
+              box-shadow 0.4s ease,
+              border-color 0.3s ease;
+  will-change: transform;
+  pointer-events: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* Open Folder State: Cards spring upward and fan smoothly apart */
+.folder-card.is-open .folder-preview-card {
+  pointer-events: auto;
+  transform: translate3d(
+               calc(var(--fan-x, 0px) * var(--fan-spread-scale, 1)),
+               var(--fan-y, -108px),
+               0
+             )
+             rotate(var(--fan-rot, 0deg))
+             scale(1);
+  box-shadow: 0 22px 38px -10px rgba(15, 23, 42, 0.38),
+              0 4px 12px rgba(15, 23, 42, 0.16);
+}
+
+/* Individual Fanned Card Hover & Focus Highlight */
+.folder-card.is-open .folder-preview-card:hover,
+.folder-card.is-open .folder-preview-card:focus-visible {
+  z-index: 6;
+  border-color: rgba(255, 255, 255, 0.55);
+  transform: translate3d(
+               calc(var(--fan-x, 0px) * var(--fan-spread-scale, 1)),
+               calc(var(--fan-y, -108px) - 10px),
+               0
+             )
+             rotate(calc(var(--fan-rot, 0deg) * 0.45))
+             scale(1.06);
+  transition-delay: 0s;
+  box-shadow: 0 28px 46px -10px rgba(15, 23, 42, 0.48),
+              0 0 0 1px rgba(255, 255, 255, 0.25);
+  outline: none;
+}
+
+.folder-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.folder-card.is-open .folder-preview-card:hover .folder-preview-img {
+  transform: scale(1.05);
+}
+
+.folder-preview-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 11, 18, 0.04) 0%,
+    rgba(8, 11, 18, 0.22) 48%,
+    rgba(8, 11, 18, 0.88) 100%
+  );
+  pointer-events: none;
+}
+
+.folder-preview-arrow {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(9, 13, 22, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translate(-3px, 3px) scale(0.85);
+  transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.folder-card.is-open .folder-preview-card:hover .folder-preview-arrow,
+.folder-card.is-open .folder-preview-card:focus-visible .folder-preview-arrow {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+}
+
+.folder-preview-meta {
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  bottom: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s ease 0.08s, transform 0.38s cubic-bezier(0.16, 1, 0.3, 1) 0.08s;
+}
+
+.folder-card.is-open .folder-preview-meta {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.folder-preview-name {
+  font-family: var(--font-family);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.folder-preview-year {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.74);
+  line-height: 1.2;
+}
+
+/* Layer 3: Glossy 3D Front Flap */
+.folder-front-flap {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 120px;
+  border-radius: 16px;
+  background: var(--folder-front-bg);
+  border-top: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
+              0 16px 32px -8px var(--folder-shadow);
+  z-index: 4;
+  transform-origin: bottom center;
+  transform: rotateX(0deg);
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.45s ease;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.85rem 1rem;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.folder-card.is-open .folder-front-flap {
+  transform: rotateX(-24deg) translateY(3px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48),
+              0 22px 38px -8px var(--folder-shadow);
+}
+
+.folder-front-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    130deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.04) 45%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
+  pointer-events: none;
+}
+
+.folder-front-footer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.folder-flap-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.92;
+}
+
+.folder-flap-count {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+}
+
+/* --------------------------------------------------------------------------
+   5. Folder Accent Themes (Rose & Sky)
+   -------------------------------------------------------------------------- */
+.folder-accent-rose {
+  --folder-back-top: #b81948;
+  --folder-back-bottom: #880f33;
+  --folder-front-bg: linear-gradient(145deg, #ff5678 0%, #f42556 54%, #d61245 100%);
+  --folder-glow: rgba(244, 37, 86, 0.26);
+  --folder-shadow: rgba(214, 18, 69, 0.34);
+  --folder-dot: #f42556;
+}
+
+.folder-accent-sky {
+  --folder-back-top: #0369a1;
+  --folder-back-bottom: #075985;
+  --folder-front-bg: linear-gradient(145deg, #38bdf8 0%, #0ea5e9 54%, #0284c7 100%);
+  --folder-glow: rgba(14, 165, 233, 0.26);
+  --folder-shadow: rgba(2, 132, 199, 0.34);
+  --folder-dot: #0ea5e9;
+}
+
+/* --------------------------------------------------------------------------
+   6. Bottom Meta Footer (Title, Count Pill, Description)
+   -------------------------------------------------------------------------- */
+.folder-meta-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.25rem 0.65rem 0.1rem 0.65rem;
+  text-align: left;
+}
+
+.folder-meta-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.folder-meta-title {
+  font-family: var(--font-family);
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.folder-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 9999px;
+  background-color: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.folder-count-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--folder-dot);
+  box-shadow: 0 0 8px var(--folder-dot);
+  flex-shrink: 0;
+}
+
+.folder-meta-desc {
+  font-size: 0.88rem;
+  line-height: 1.58;
+  color: #525f70;
+  margin: 0;
+  max-width: 440px;
+}
+
+/* --------------------------------------------------------------------------
+   7. Dark Mode Overrides ([data-theme="dark"] — Matches Reference Studio Look)
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] .work-folders-eyebrow {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .folder-card {
+  background-color: #111622;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 34px -12px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="dark"] .folder-card.is-animated:hover,
+[data-theme="dark"] .folder-card.is-animated.is-open,
+[data-theme="dark"] .folder-card.is-animated:focus-visible {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 52px -14px rgba(0, 0, 0, 0.8);
+}
+
+[data-theme="dark"] .folder-stage {
+  background-color: #090c13;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .folder-stage-topbar {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .folder-accent-rose {
+  --folder-glow: rgba(244, 37, 86, 0.36);
+}
+
+[data-theme="dark"] .folder-accent-sky {
+  --folder-glow: rgba(14, 165, 233, 0.36);
+}
+
+[data-theme="dark"] .folder-back-layer {
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55));
+}
+
+[data-theme="dark"] .folder-meta-title {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .folder-count-pill {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.09);
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .folder-meta-desc {
+  color: #94a3b8;
+}
+
+/* --------------------------------------------------------------------------
+   8. Responsive Breakpoints & Reduced Motion
+   -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .folder-3d-assembly {
+    --fan-spread-scale: 0.9;
+  }
+}
+
+@media (max-width: 868px) {
+  .project-folders-grid,
+  .project-folders-grid.single-folder {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .folder-3d-assembly {
+    --fan-spread-scale: 1;
+  }
+}
+
+@media (max-width: 520px) {
+  .folder-stage {
+    height: 292px;
+    padding-bottom: 1.45rem;
+  }
+
+  .folder-3d-assembly {
+    width: 186px;
+    height: 136px;
+    --fan-spread-scale: 0.76;
+  }
+
+  .folder-front-flap {
+    height: 105px;
+    border-radius: 14px;
+    padding: 0.72rem 0.85rem;
+  }
+
+  .folder-preview-card {
+    width: 116px;
+    height: 142px;
+    border-radius: 14px;
+  }
+
+  .folder-card.is-open .folder-preview-card {
+    transform: translate3d(
+                 calc(var(--fan-x, 0px) * var(--fan-spread-scale, 0.76)),
+                 calc(var(--fan-y, -108px) * 0.84),
+                 0
+               )
+               rotate(var(--fan-rot, 0deg))
+               scale(1);
+  }
+
+  .folder-card.is-open .folder-preview-card:hover,
+  .folder-card.is-open .folder-preview-card:focus-visible {
+    transform: translate3d(
+                 calc(var(--fan-x, 0px) * var(--fan-spread-scale, 0.76)),
+                 calc(var(--fan-y, -108px) * 0.84 - 8px),
+                 0
+               )
+               rotate(calc(var(--fan-rot, 0deg) * 0.45))
+               scale(1.05);
+  }
+
+  .folder-meta-footer {
+    padding: 1.05rem 0.45rem 0.1rem 0.45rem;
+  }
+
+  .folder-meta-title {
+    font-size: 1.1rem;
+  }
+
+  .folder-meta-desc {
+    font-size: 0.84rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder-card,
+  .folder-preview-card,
+  .folder-front-flap,
+  .folder-stage-topbar,
+  .folder-ambient-glow,
+  .work-folders-eyebrow {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
