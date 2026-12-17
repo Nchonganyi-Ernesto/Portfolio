@@ -15,10 +15,8 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
   const [openFolderId, setOpenFolderId] = useState(null);
   const [visibleFolders, setVisibleFolders] = useState({});
 
-  // Standalone /work page card reveal state
-  const [isPair1Visible, setIsPair1Visible] = useState(false);
-  const [isPair2Visible, setIsPair2Visible] = useState(false);
-  const [mobileVisibleCards, setMobileVisibleCards] = useState({});
+  // Standalone /work page card reveal state (works dynamically for any number of projects)
+  const [visibleStandaloneCards, setVisibleStandaloneCards] = useState({});
 
   const headerRef = useRef(null);
   const folderRefs = useRef({});
@@ -164,49 +162,9 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
     };
   }, [isStandalonePage, isMobile, projectFolders]);
 
-  // 3. Standalone Page Desktop Pair 1 Observer (First two cards: BloodLink & Pharma-Scout)
+  // 3. Standalone Page Dynamic Per-Card Observer (scales automatically for any project count)
   useEffect(() => {
-    if (!isStandalonePage || isMobile) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setIsPair1Visible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15, rootMargin: '-10% 0px -20% 0px' }
-    );
-
-    if (cardRefs.current['bloodlink']) observer.observe(cardRefs.current['bloodlink']);
-    if (cardRefs.current['pharmascout']) observer.observe(cardRefs.current['pharmascout']);
-
-    return () => observer.disconnect();
-  }, [isStandalonePage, isMobile, activeFilter]);
-
-  // 4. Standalone Page Desktop Pair 2 Observer (Second two cards: KSearch & FoodBistro)
-  useEffect(() => {
-    if (!isStandalonePage || isMobile) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setIsPair2Visible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15, rootMargin: '-10% 0px -20% 0px' }
-    );
-
-    if (cardRefs.current['ksearch']) observer.observe(cardRefs.current['ksearch']);
-    if (cardRefs.current['foodbistro']) observer.observe(cardRefs.current['foodbistro']);
-
-    return () => observer.disconnect();
-  }, [isStandalonePage, isMobile, activeFilter]);
-
-  // 5. Standalone Page Mobile Per-Card Observer
-  useEffect(() => {
-    if (!isStandalonePage || !isMobile) return;
+    if (!isStandalonePage) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -214,21 +172,22 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
           if (entry.isIntersecting) {
             const cardId = entry.target.dataset.projectId;
             if (cardId) {
-              setMobileVisibleCards((prev) => ({ ...prev, [cardId]: true }));
+              setVisibleStandaloneCards((prev) => ({ ...prev, [cardId]: true }));
               observer.unobserve(entry.target);
             }
           }
         });
       },
-      { threshold: 0.15, rootMargin: '-10% 0px -20% 0px' }
+      { threshold: 0.15, rootMargin: '-10% 0px -18% 0px' }
     );
 
-    Object.values(cardRefs.current).forEach((el) => {
+    filteredProjects.forEach((project) => {
+      const el = cardRefs.current[project.id];
       if (el) observer.observe(el);
     });
 
     return () => observer.disconnect();
-  }, [isStandalonePage, isMobile, activeFilter]);
+  }, [isStandalonePage, filteredProjects]);
 
   // Navigation & folder handlers
   const handleCardClick = (project) => {
@@ -400,16 +359,8 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
           /* Standalone /work Page: Full 2x2 Detailed Project Cards Grid */
           <div className="projects-grid">
             {filteredProjects.map((project, index) => {
-              const originalIndex = projectsData.findIndex((p) => p.id === project.id);
-              const isFirstPair = originalIndex < 2;
-
-              const isAnimated = isMobile
-                ? !!mobileVisibleCards[project.id]
-                : isFirstPair
-                ? isPair1Visible
-                : isPair2Visible;
-
-              const staggerDelay = isMobile ? 0 : (index % 2) * 0.22;
+              const isAnimated = Boolean(visibleStandaloneCards[project.id]);
+              const staggerDelay = isMobile ? 0 : (index % 2) * 0.18;
 
               return (
                 <article

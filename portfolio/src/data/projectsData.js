@@ -2,6 +2,7 @@ import bloodlinkImg from '../assets/bloodlink.webp';
 import pharmaScoutImg from '../assets/pharma-scout.webp';
 import ksearchImg from '../assets/ksearch.webp';
 import foodbistroImg from '../assets/foodbistro.webp';
+import sauvebrandImg from '../assets/sauvebrand.webp';
 
 export const projectsData = [
   {
@@ -376,6 +377,97 @@ export const projectsData = [
       {
         title: 'Simulating Realistic Payment Transactions',
         solution: 'Engineered a multi-step checkout modal that validates required billing fields, simulates payment processing latency, and presents a clear order receipt upon success.'
+      }
+    ]
+  },
+  {
+    id: 'suavebrand',
+    name: 'SuaveBrand',
+    year: '2026',
+    category: 'Skincare & Brand',
+    projectType: 'Exploration',
+    shortSummary: 'Editorial lotion brand exploration built with React and CSS featuring sensory product storytelling.',
+    leadStatement: 'SuaveBrand is a clean visual exploration for a modern lotion brand, built with React and custom CSS to showcase botanical product lines, floating glass navigation, and tactile shopping interactions.',
+    briefChallenge: 'Designing an elevated consumer skincare and lotion showcase that feels tactile, fresh, and visually editorial without relying on heavy UI frameworks or third-party animation libraries.',
+    briefApproach: 'Crafted a modular React component architecture paired with pure CSS3 glassmorphism, editorial serif-and-sans typography hierarchy, and sensory product sections highlighting signature scents like Vanilla Suede, Strawberry Delight, and Pistachio Cream.',
+    briefOutcome: 'Delivered a lightweight, responsive brand showcase concept demonstrating crisp product art direction, floating pill navigation, cart badge state, and smooth cross-device layout precision.',
+    title: 'SuaveBrand - Lotion Brand Showcase & UI Exploration',
+    badge: 'EXPLORATION',
+    tagline: 'A sensory lotion brand web exploration crafted in React and pure CSS featuring editorial hero art direction, glassmorphic navigation, and product collection storytelling.',
+    image: sauvebrandImg,
+    link: 'https://sauvebrand.netlify.app/',
+    github: 'https://github.com/Nchonganyi-Ernesto/',
+    role: 'Frontend Developer & UI Designer',
+    roleLeadStatement: 'As Frontend Developer & UI Designer, I designed the brand layout system, floating pill navigation, editorial typography pairing, and modular React product sections using pure CSS.',
+    roleHighlights: [
+      {
+        label: 'EDITORIAL HERO & BRAND ART DIRECTION',
+        text: 'Paired expressive italic serif accents with bold display typography over full-bleed botanical product visuals to establish an immediate luxury skincare presence.'
+      },
+      {
+        label: 'FLOATING GLASS NAVIGATION & CART UI',
+        text: 'Built a translucent pill navigation bar (Philosophy, Best Sellers, The Bottle, Ecosystem) alongside a clean floating bag indicator for shopping interactions.'
+      },
+      {
+        label: 'PURE REACT & MODULAR CSS ARCHITECTURE',
+        text: 'Structured reusable React components styled purely with modern CSS3 layouts, responsive scaling, and lightweight assets for fast rendering on every viewport.'
+      }
+    ],
+    timeline: '2026',
+    status: 'Live Prototype',
+    client: 'Skincare & Consumer Brand UI Exploration',
+    description:
+      'Simple lotion brand showcase exploration built with React and CSS, highlighting sensory product storytelling and floating glass navigation.',
+    tags: ['React', 'CSS3', 'UI/UX Design', 'Brand Exploration', 'Responsive Layout'],
+    overview:
+      'SuaveBrand is a focused frontend design exploration for a modern body lotion brand. Built cleanly with React and handcrafted CSS, the interface centers on full-bleed sensory storytelling—pairing botanical visuals of signature scents (Vanilla Suede, Strawberry Delight, and Pistachio Cream) with refined typography, a floating dark glass navigation pill, and structured brand sections.',
+    challenge:
+      'Consumer beauty and skincare websites often suffer from cluttered layouts or sluggish heavy libraries that distract from the product itself. The challenge was creating a clean, editorial brand exploration that puts the bottles and freshness story front and center while staying ultra-lightweight in pure React and CSS.',
+    solution:
+      'Engineered a focused, component-driven React interface with modular CSS3 styling. A minimal floating pill navbar anchors smooth section browsing (Philosophy, Best Sellers, The Bottle, Ecosystem), paired with a subtle cart counter badge and high-contrast hero typography framed directly over the product lineup.',
+    myRole: [
+      'Designed the visual hierarchy combining italic serif taglines with bold modern sans-serif display headings.',
+      'Built reusable React UI components for the floating glass pill navbar, hero showcase, and product story blocks.',
+      'Styled responsive full-bleed product photography and overlays using pure modern CSS3 without external UI kits.',
+      'Implemented lightweight client-side shopping bag state to give the brand showcase tactile e-commerce polish.',
+      'Optimized responsive breakpoints and compressed visual assets for crisp mobile and desktop presentation.'
+    ],
+    keyFeatures: [
+      {
+        title: 'Full-Bleed Sensory Hero Showcase',
+        description: 'Centers the lotion bottle lineup and botanical accents behind layered editorial typography ("The Architecture of Freshness — Engineered for Pure Freshness").'
+      },
+      {
+        title: 'Floating Glass Pill Navigation',
+        description: 'Minimalist translucent capsule navigation organizing brand storytelling across Philosophy, Best Sellers, The Bottle, and Ecosystem.'
+      },
+      {
+        title: 'Product Variant Storytelling',
+        description: 'Dedicated visual identity highlighting distinct lotion fragrances including Vanilla Suede, Strawberry Delight, and Pistachio Cream.'
+      },
+      {
+        title: 'Interactive Cart Badge State',
+        description: 'Clean circular shopping bag control with live item badge counter integrated seamlessly into the header chrome.'
+      },
+      {
+        title: 'Pure React & CSS3 Craftsmanship',
+        description: 'Zero external styling frameworks—built with clean component separation and responsive CSS layout rules for snappy performance.'
+      }
+    ],
+    architecture: {
+      frontend: 'React, Modular CSS3, Custom Glassmorphism & Responsive Grid/Flexbox',
+      design: 'Editorial Serif + Sans Typography System, Product-First Art Direction',
+      database: 'Client-Side React UI & Bag State',
+      deployment: 'Netlify Edge Hosting'
+    },
+    challengesSolved: [
+      {
+        title: 'Balancing Headline Contrast Over Dynamic Product Imagery',
+        solution: 'Tuned typography scale, weight contrast, and subtle visual framing so white display headings remain immediately legible over vibrant multi-colored bottles and botanical details without dulling the artwork.'
+      },
+      {
+        title: 'Achieving High-End Brand Polish With Zero CSS Frameworks',
+        solution: 'Used modern CSS custom properties, backdrop-filter glassmorphism, and fluid typography clamps to maintain pixel-sharp alignment across desktop and mobile viewports.'
       }
     ]
   }

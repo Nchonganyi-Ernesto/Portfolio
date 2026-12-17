@@ -22,7 +22,7 @@ export const FOLDER_DEFINITIONS = [
     pathLabel: '~/PROJECTS/EXPLORATIONS',
     indexLabel: '02',
     description:
-      'Interactive AdTech prototypes, restaurant ordering flows, and creative frontend system experiments.',
+      'Interactive AdTech prototypes, restaurant ordering flows, and product brand UI explorations.',
     accent: 'sky',
     iconType: 'terminal',
   },

@@ -253,18 +253,28 @@ export default function ProjectDetail({ project, onBack, onSelectProject }) {
                   <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                 </svg>
-                <span>{project.link.replace('https://', '')}</span>
+                <span>
+                  {project.link
+                    ? project.link.replace(/^https?:\/\//, '')
+                    : `${project.id}.exploration`}
+                </span>
               </div>
               <div className="browser-action">
-                <a
-                  href={project.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="browser-open-btn"
-                  title="Open live website"
-                >
-                  ↗
-                </a>
+                {project.link ? (
+                  <a
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="browser-open-btn"
+                    title="Open live website"
+                  >
+                    ↗
+                  </a>
+                ) : (
+                  <span className="browser-open-btn" aria-hidden="true" style={{ opacity: 0.35 }}>
+                    •
+                  </span>
+                )}
               </div>
             </div>
             <div className="browser-mockup-body">
