@@ -254,10 +254,10 @@ export default function Contact({ isStandalonePage = false }) {
       className={`contact-section ${isStandalonePage ? 'contact-page-standalone' : 'contact-section-home'} ${isHeaderVisible ? 'in-view' : ''}`} 
       id="contact"
     >
-      {/* Background Image Layer from public/BG IMAGE.png */}
+      {/* Compressed WebP Background Image Layer from public/bg-image.webp */}
       <div 
         className="contact-bg-layer" 
-        style={{ backgroundImage: `url('/BG IMAGE.png')` }}
+        style={{ backgroundImage: `url('/bg-image.webp')` }}
         aria-hidden="true"
       />
 
@@ -468,9 +468,13 @@ export default function Contact({ isStandalonePage = false }) {
             <div className="glass-card-header">
               <div className="glass-avatar-wrapper">
                 <img 
-                  src="/heroimage.png" 
+                  src="/heroimage-avatar.webp" 
                   alt="Nchonganyi Ernesto" 
                   className="glass-avatar-img"
+                  width="50"
+                  height="50"
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
               <div className="glass-user-info">

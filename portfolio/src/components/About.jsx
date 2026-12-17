@@ -115,9 +115,13 @@ export default function About() {
           >
             <div className="editorial-image-frame">
               <img 
-                src="/heroimage.png" 
+                src="/heroimage.webp" 
                 alt="Nchonganyi Ernesto" 
                 className="editorial-profile-img" 
+                width="900"
+                height="943"
+                loading="lazy"
+                decoding="async"
               />
             </div>
           </div>

@@ -225,10 +225,10 @@ export default function Services({ isStandalonePage = false }) {
       className={`services-section ${isStandalonePage ? 'services-page-standalone' : 'services-section-home'} ${isHeaderVisible ? 'in-view' : ''}`} 
       id="services"
     >
-      {/* Background Image Layer from public/BG IMAGE.png */}
+      {/* Compressed WebP Background Image Layer from public/bg-image.webp */}
       <div 
         className="services-bg-layer" 
-        style={{ backgroundImage: `url('/BG IMAGE.png')` }}
+        style={{ backgroundImage: `url('/bg-image.webp')` }}
         aria-hidden="true"
       />
       

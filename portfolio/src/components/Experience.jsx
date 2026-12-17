@@ -16,7 +16,7 @@ const experienceData = [
     role: 'Junior Developer Intern',
     period: 'Jul 2025 - Sep 2025',
     description: 'Worked directly with the CTO implementing production frontend features and integrating company products.',
-    image: '/kwataintern image.jpeg',
+    image: '/kwataintern-image.webp',
     location: 'Buea, Cameroon'
   },
   {
@@ -33,7 +33,7 @@ const experienceData = [
     role: 'Frontend Developer Intern',
     period: 'Jul 2024 - Sep 2024',
     description: 'Collaborated on enterprise web interfaces (JongoERP) and responsive client layouts in a fast-paced tech hub.',
-    image: '/internimage.jpeg',
+    image: '/internimage.webp',
     location: 'Buea, Cameroon'
   },
   {
@@ -181,6 +181,8 @@ export default function Experience() {
                         src={item.image} 
                         alt={`${item.title} preview`} 
                         className="tilted-card-img"
+                        loading="lazy"
+                        decoding="async"
                       />
                     </div>
                   </div>
@@ -219,6 +221,7 @@ export default function Experience() {
                 src={activeModalImg.image} 
                 alt={activeModalImg.title} 
                 className="experience-modal-image"
+                decoding="async"
               />
             </div>
             <div className="experience-modal-info">

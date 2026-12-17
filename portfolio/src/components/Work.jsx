@@ -23,6 +23,8 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
   const headerRef = useRef(null);
   const folderRefs = useRef({});
   const cardRefs = useRef({});
+  const touchScrollAnchorYRef = useRef(null);
+  const justOpenedByTouchRef = useRef(null);
 
   // Derived data for Home folders vs Standalone cards
   const projectFolders = useMemo(
@@ -101,19 +103,66 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
     return () => observer.disconnect();
   }, [isStandalonePage, projectFolders]);
 
-  // Close open folder on outside click/tap (helpful on touch devices)
+  // Mobile Central Viewport "Scroll-Hover":
+  // Automatically opens whichever folder glides into the central reading band as the user scrolls on mobile
   useEffect(() => {
-    if (isStandalonePage || !openFolderId) return;
+    if (isStandalonePage || !isMobile) return;
 
-    const handleOutsidePointerDown = (e) => {
-      if (!e.target.closest('.folder-card')) {
-        setOpenFolderId(null);
+    let rafId = null;
+
+    const syncCenteredFolder = () => {
+      rafId = null;
+
+      // Keep a directly touched folder open until the user actually scrolls (> 12px)
+      if (touchScrollAnchorYRef.current !== null) {
+        if (Math.abs(window.scrollY - touchScrollAnchorYRef.current) < 12) {
+          return;
+        }
+        touchScrollAnchorYRef.current = null;
+      }
+
+      const vh = window.innerHeight;
+      const bandTop = vh * 0.16;
+      const bandBottom = vh * 0.84;
+      const viewportCenter = vh / 2;
+
+      let bestId = null;
+      let minDistance = Infinity;
+
+      projectFolders.forEach((folder) => {
+        const el = folderRefs.current[folder.id];
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+
+        if (rect.bottom > bandTop && rect.top < bandBottom) {
+          const itemCenter = rect.top + rect.height / 2;
+          const distance = Math.abs(viewportCenter - itemCenter);
+          if (distance < minDistance) {
+            minDistance = distance;
+            bestId = folder.id;
+          }
+        }
+      });
+
+      setOpenFolderId((prev) => (prev === bestId ? prev : bestId));
+    };
+
+    const scheduleSync = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(syncCenteredFolder);
       }
     };
 
-    document.addEventListener('pointerdown', handleOutsidePointerDown);
-    return () => document.removeEventListener('pointerdown', handleOutsidePointerDown);
-  }, [isStandalonePage, openFolderId]);
+    syncCenteredFolder();
+    window.addEventListener('scroll', scheduleSync, { passive: true });
+    window.addEventListener('resize', scheduleSync, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', scheduleSync);
+      window.removeEventListener('resize', scheduleSync);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [isStandalonePage, isMobile, projectFolders]);
 
   // 3. Standalone Page Desktop Pair 1 Observer (First two cards: BloodLink & Pharma-Scout)
   useEffect(() => {
@@ -203,8 +252,38 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
     setOpenFolderId((prev) => (prev === folderId ? null : prev));
   };
 
-  const handleToggleFolder = (folderId) => {
-    setOpenFolderId((prev) => (prev === folderId ? null : folderId));
+  // Mobile Touch Contact "Hover": opens immediately on finger contact without requiring a click
+  const handleTouchStartFolder = (folderId) => {
+    touchScrollAnchorYRef.current = window.scrollY;
+    if (openFolderId !== folderId) {
+      justOpenedByTouchRef.current = folderId;
+      setOpenFolderId(folderId);
+    } else {
+      justOpenedByTouchRef.current = null;
+    }
+  };
+
+  // Mobile Touch Glide "Hover": as a finger moves across folders, whichever is touched opens
+  const handleTouchMoveFolders = (e) => {
+    if (!e.touches || e.touches.length === 0) return;
+    const touch = e.touches[0];
+    const targetEl = document.elementFromPoint(touch.clientX, touch.clientY);
+    if (!targetEl) return;
+    const folderEl = targetEl.closest('.folder-card');
+    const folderId = folderEl?.dataset?.folderId;
+    if (folderId && folderId !== openFolderId) {
+      touchScrollAnchorYRef.current = window.scrollY;
+      justOpenedByTouchRef.current = folderId;
+      setOpenFolderId(folderId);
+    }
+  };
+
+  const handleSelectProjectFromFolder = (project, folderId) => {
+    if (justOpenedByTouchRef.current === folderId) {
+      justOpenedByTouchRef.current = null;
+      return;
+    }
+    handleCardClick(project);
   };
 
   const folderSummaryLabel = `${projectFolders.length} ${
@@ -297,6 +376,7 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
               className={`project-folders-grid ${
                 projectFolders.length === 1 ? 'single-folder' : ''
               }`}
+              onTouchMove={handleTouchMoveFolders}
             >
               {projectFolders.map((folder, index) => (
                 <ProjectFolderCard
@@ -310,8 +390,8 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
                   }}
                   onOpen={handleOpenFolder}
                   onClose={handleCloseFolder}
-                  onToggle={handleToggleFolder}
-                  onSelectProject={handleCardClick}
+                  onTouchStartFolder={handleTouchStartFolder}
+                  onSelectProject={handleSelectProjectFromFolder}
                 />
               ))}
             </div>
@@ -361,6 +441,7 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
                       alt={project.title}
                       className="project-img"
                       loading="lazy"
+                      decoding="async"
                     />
 
                     <div

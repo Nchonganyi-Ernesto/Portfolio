@@ -52,9 +52,14 @@ export default function Hero() {
           <div className="hero-center-col">
             <div className="hero-image-wrapper">
               <img 
-                src="/heroimage.png" 
+                src="/heroimage.webp" 
                 alt="Nchonganyi Ernesto" 
                 className="hero-portrait-img"
+                width="480"
+                height="503"
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
               />
             </div>
           </div>

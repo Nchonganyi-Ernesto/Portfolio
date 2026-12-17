@@ -272,6 +272,8 @@ export default function ProjectDetail({ project, onBack, onSelectProject }) {
                 src={project.image}
                 alt={`${project.title} screenshot preview`}
                 className="browser-screenshot"
+                decoding="async"
+                fetchPriority="high"
               />
             </div>
           </div>
@@ -611,6 +613,7 @@ export default function ProjectDetail({ project, onBack, onSelectProject }) {
                     alt={item.title}
                     className="bottom-project-img"
                     loading="lazy"
+                    decoding="async"
                   />
                 </div>
 

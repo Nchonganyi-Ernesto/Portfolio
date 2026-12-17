@@ -1,7 +1,7 @@
-import bloodlinkImg from '../assets/BLOODLINK.jpeg';
-import pharmaScoutImg from '../assets/pharma-scout-image.PNG';
-import ksearchImg from '../assets/ads-hero.PNG';
-import foodbistroImg from '../assets/restaurant-image.PNG';
+import bloodlinkImg from '../assets/bloodlink.webp';
+import pharmaScoutImg from '../assets/pharma-scout.webp';
+import ksearchImg from '../assets/ksearch.webp';
+import foodbistroImg from '../assets/foodbistro.webp';
 
 export const projectsData = [
   {

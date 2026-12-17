@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import logoImg from '../assets/LOGO.png';
+import logoImg from '../assets/logo.webp';
 import './Navbar.css';
 
 export default function Navbar({ currentPage = 'home', onNavigate, theme = 'light', onToggleTheme }) {
@@ -125,7 +125,7 @@ export default function Navbar({ currentPage = 'home', onNavigate, theme = 'ligh
               onClick={(e) => handleNavClick(e, { id: 'home', href: '/' })}
               aria-label="Home"
             >
-              <img src={logoImg} alt="E-DEV" className="navbar-logo-img" />
+              <img src={logoImg} alt="E-DEV" className="navbar-logo-img" width="120" height="48" decoding="async" />
             </a>
           </div>
 

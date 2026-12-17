@@ -1,4 +1,4 @@
-import { useId, useRef } from 'react';
+import { useId } from 'react';
 import './ProjectFolderCard.css';
 
 /**
@@ -120,13 +120,13 @@ function FolderBackPlate({ gradientId }) {
  * Individual project preview card tucked inside the folder pocket,
  * springing upward and outward when the folder opens.
  */
-function FolderProjectPreview({ project, fanVars, isFolderOpen, onSelect }) {
+function FolderProjectPreview({ project, folderId, fanVars, isFolderOpen, onSelect }) {
   const shortName = project.name || project.title.split(' - ')[0];
 
   const handleClick = (e) => {
     if (!isFolderOpen) return;
     e.stopPropagation();
-    onSelect(project);
+    onSelect(project, folderId);
   };
 
   return (
@@ -143,6 +143,7 @@ function FolderProjectPreview({ project, fanVars, isFolderOpen, onSelect }) {
         alt={project.title}
         className="folder-preview-img"
         loading="lazy"
+        decoding="async"
       />
       <div className="folder-preview-scrim" aria-hidden="true" />
 
@@ -160,9 +161,9 @@ function FolderProjectPreview({ project, fanVars, isFolderOpen, onSelect }) {
 
 /**
  * Interactive 3D Folder Card for the Home page Selected Work showcase.
- * - Desktop: smoothly opens on hover and lets the user navigate directly to any fanned project card.
- * - Mobile/Touch: tap toggles the folder open so each fanned project card can be tapped cleanly.
- * - Keyboard: supports Enter/Space to toggle and Escape to close.
+ * - Desktop: smoothly opens on mouse hover so any fanned project card can be clicked.
+ * - Mobile: opens automatically via scroll-hover (central viewport) or touch-hover (contact/glide), not click.
+ * - Keyboard: opens on focus and closes on blur or Escape.
  */
 export default function ProjectFolderCard({
   folder,
@@ -172,12 +173,11 @@ export default function ProjectFolderCard({
   cardRef,
   onOpen,
   onClose,
-  onToggle,
+  onTouchStartFolder,
   onSelectProject,
 }) {
   const uid = useId().replace(/:/g, '');
   const backGradId = `folder-back-grad-${folder.id}-${uid}`;
-  const lastPointerTypeRef = useRef('mouse');
   const projectCount = folder.projects.length;
   const formattedCount = String(projectCount).padStart(2, '0');
   const projectLabel = projectCount === 1 ? '1 project' : `${projectCount} projects`;
@@ -194,34 +194,20 @@ export default function ProjectFolderCard({
     }
   };
 
-  const handlePointerDown = (e) => {
-    lastPointerTypeRef.current = e.pointerType || 'mouse';
+  const handleFocus = () => {
+    onOpen(folder.id);
   };
 
-  const handleCardClick = () => {
-    // On touch/pen devices, tapping toggles the folder open/closed.
-    // On desktop mouse, hover already controls open/close so clicking keeps it open.
-    if (lastPointerTypeRef.current !== 'mouse') {
-      onToggle(folder.id);
-    } else if (!isOpen) {
-      onOpen(folder.id);
+  const handleBlur = (e) => {
+    if (!e.currentTarget.contains(e.relatedTarget)) {
+      onClose(folder.id);
     }
   };
 
   const handleCardKeyDown = (e) => {
-    if (e.target !== e.currentTarget) {
-      if (e.key === 'Escape') {
-        onClose(folder.id);
-        e.currentTarget.focus();
-      }
-      return;
-    }
-
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      onToggle(folder.id);
-    } else if (e.key === 'Escape' && isOpen) {
+    if (e.key === 'Escape' && isOpen) {
       onClose(folder.id);
+      e.currentTarget.blur();
     }
   };
 
@@ -235,13 +221,14 @@ export default function ProjectFolderCard({
       style={{ transitionDelay: `${staggerDelay}s` }}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
-      onPointerDown={handlePointerDown}
-      onClick={handleCardClick}
+      onTouchStart={() => onTouchStartFolder?.(folder.id)}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
       onKeyDown={handleCardKeyDown}
       tabIndex={0}
       aria-expanded={isOpen}
       aria-label={`${folder.title} folder containing ${projectLabel}. ${
-        isOpen ? 'Select a project card to view details.' : 'Hover or activate to open.'
+        isOpen ? 'Select a project card to view details.' : 'Hover or scroll into view to open.'
       }`}
     >
       {/* Top Interactive Visual Stage */}
@@ -268,6 +255,7 @@ export default function ProjectFolderCard({
               <FolderProjectPreview
                 key={project.id}
                 project={project}
+                folderId={folder.id}
                 fanVars={getCardFanVars(idx, projectCount)}
                 isFolderOpen={isOpen}
                 onSelect={onSelectProject}
