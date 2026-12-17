@@ -8,12 +8,12 @@ export default function Hero() {
       <div className="hero-grid-lines" aria-hidden="true" />
 
       <div className="hero-container">
-        {/* Short Name Background Typography: NCHONGANYI E. */}
+        {/* Short Name Background Typography: NCHONGANYI E. (purely decorative) */}
         <div className="hero-typography-backdrop" aria-hidden="true">
-          <h1 className="hero-giant-name">
+          <div className="hero-giant-name">
             <span className="name-outline">NCHONGANYI</span>
             <span className="name-solid">E.</span>
-          </h1>
+          </div>
         </div>
 
         {/* Hero Content Layer */}
@@ -21,10 +21,14 @@ export default function Hero() {
           {/* Left Block: Role, Description & CTA */}
           <div className="hero-left-col">
             <div className="hero-role-block">
-              <h2 className="hero-role-title">Software Engineer &amp; Frontend Developer</h2>
+              <h1 className="hero-role-title">
+                <span className="sr-only">Nchonganyi Ernesto — </span>
+                Software Engineer &amp; Frontend Developer
+              </h1>
               <p className="hero-description">
-                Crafting production-ready web applications with intuitive UI/UX, 
-                high-performance frontend architecture, and working knowledge of backend development.
+                Crafting production-ready web applications and innovative solutions like{' '}
+                <strong>Pharma-Scout</strong>, with intuitive UI/UX, high-performance frontend
+                architecture, and working knowledge of backend development.
               </p>
               <div className="hero-cta-wrapper">
                 <a href="#contact" className="hero-collab-btn">

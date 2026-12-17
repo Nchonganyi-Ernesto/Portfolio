@@ -129,6 +129,80 @@ a {
   text-decoration: none;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Clean editorial fallback styles for static prerendered HTML before React mounts */
+.prerender-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.prerender-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-light);
+  font-weight: 600;
+}
+
+.prerender-header nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.prerender-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.prerender-main h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 0.75rem;
+}
+
+.prerender-main h2 {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 400;
+  margin-bottom: 0.5rem;
+}
+
+.prerender-main p,
+.prerender-main li {
+  line-height: 1.65;
+  margin-bottom: 0.5rem;
+}
+
+.prerender-footer {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
 button {
   font-family: inherit;
   border: none;
@@ -212,6 +286,10 @@ button {
 
 [data-theme="dark"] .hero-description {
   color: #94a3b8;
+}
+
+[data-theme="dark"] .hero-description strong {
+  color: #f8fafc;
 }
 
 [data-theme="dark"] .hero-collab-btn {

@@ -12,6 +12,7 @@ import Footer from './components/Footer';
 import ProjectDetail from './components/ProjectDetail';
 import CursorFollower from './components/CursorFollower';
 import { projectsData } from './data/projectsData';
+import { ROUTE_SEO, getProjectSeo, applyRouteSeo } from './data/seoConfig';
 import './App.css';
 
 function App() {
@@ -67,7 +68,7 @@ function App() {
         const found = projectsData.find((p) => p.id === projectMatch[1]);
         if (found) {
           setSelectedProject(found);
-          document.title = `${found.title} | Nchonganyi Ernesto`;
+          applyRouteSeo(getProjectSeo(found));
           window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
         }
@@ -77,16 +78,16 @@ function App() {
 
       if (pathname.startsWith('/work') || hash.includes('work')) {
         setCurrentPage('work');
-        document.title = 'Selected Work | Nchonganyi Ernesto';
+        applyRouteSeo(ROUTE_SEO.work);
       } else if (pathname.startsWith('/service') || hash.includes('service')) {
         setCurrentPage('service');
-        document.title = 'Services & Solutions | Nchonganyi Ernesto';
+        applyRouteSeo(ROUTE_SEO.service);
       } else if (pathname.startsWith('/contact') || hash.includes('contact')) {
         setCurrentPage('contact');
-        document.title = 'Contact | Nchonganyi Ernesto';
+        applyRouteSeo(ROUTE_SEO.contact);
       } else {
         setCurrentPage('home');
-        document.title = 'Nchonganyi Ernesto | Software Engineer & Frontend Developer';
+        applyRouteSeo(ROUTE_SEO.home);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };

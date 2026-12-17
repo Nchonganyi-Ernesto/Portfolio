@@ -147,6 +147,11 @@
   animation: fadeSlideUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) 1.05s backwards;
 }
 
+.hero-description strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+
 .hero-cta-wrapper {
   margin-top: 0.5rem;
   animation: fadeSlideUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) 1.2s backwards;

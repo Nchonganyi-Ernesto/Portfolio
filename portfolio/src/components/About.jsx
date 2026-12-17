@@ -102,8 +102,8 @@ export default function About() {
             >
               <p className="editorial-subtitle">Software Engineer &amp; Frontend Developer</p>
               <p className="editorial-desc-bold">
-                <strong>Hi, I'm Nchonganyi Ernesto:</strong> A Software Engineer and Frontend Developer specializing in 
-                building clean, modern web applications, with working knowledge of backend development.
+                <strong>Hi, I'm Nchonganyi Ernesto:</strong> A Software Engineer and Frontend Developer specializing in
+                building clean, modern web applications and innovative solutions like <strong>Pharma-Scout</strong>, with working knowledge of backend development.
               </p>
             </div>
           </div>
