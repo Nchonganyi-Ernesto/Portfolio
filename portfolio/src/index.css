@@ -561,6 +561,14 @@ button {
   color: #f8fafc;
 }
 
+[data-theme="dark"] .contact-header-separator {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .contact-wrap-svg {
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.2));
+}
+
 [data-theme="dark"] .contact-subtext {
   color: #94a3b8;
 }

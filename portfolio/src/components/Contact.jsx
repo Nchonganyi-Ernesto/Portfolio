@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useId } from 'react';
 import './Contact.css';
 
 const socialLinksData = [
@@ -55,9 +55,15 @@ export default function Contact({ isStandalonePage = false }) {
   const [submitStatus, setSubmitStatus] = useState('idle'); // 'idle' | 'success' | 'error'
   const [submitError, setSubmitError] = useState('');
   const [isHeaderVisible, setIsHeaderVisible] = useState(false);
+  const [isWrapArrowActive, setIsWrapArrowActive] = useState(false);
   const [isGlassCardVisible, setIsGlassCardVisible] = useState(false);
   const [isFormColumnVisible, setIsFormColumnVisible] = useState(false);
   const [animatedSocials, setAnimatedSocials] = useState({});
+
+  const svgUid = useId().replace(/:/g, '');
+  const dividerGradId = `contact-divider-grad-${svgUid}`;
+  const dividerMaskId = `contact-divider-mask-${svgUid}`;
+  const backMaskId = `contact-back-mask-${svgUid}`;
 
   const headerRef = useRef(null);
   const glassCardRef = useRef(null);
@@ -86,6 +92,29 @@ export default function Contact({ isStandalonePage = false }) {
 
     return () => observer.disconnect();
   }, []);
+
+  // 1b. Wrap-Around Arrow Viewport Observer (animately wraps whenever header enters the window)
+  useEffect(() => {
+    if (isStandalonePage) return;
+    const target = headerRef.current;
+    if (!target) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.18) {
+          setIsWrapArrowActive(true);
+        } else if (!entry.isIntersecting) {
+          setIsWrapArrowActive(false);
+        }
+      },
+      {
+        threshold: [0, 0.18]
+      }
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [isStandalonePage]);
 
   // 2. Glassmorphism Social Card Central Viewport Observer (Independent on mobile)
   useEffect(() => {
@@ -260,42 +289,171 @@ export default function Contact({ isStandalonePage = false }) {
             <div className="contact-hero-divider" aria-hidden="true" />
           </>
         ) : (
-          /* Standard Home Page Section Header */
+          /* Standard Home Page Section Header (Split Two-Column with Vertical Separator & Animated Wrap Arrow) */
           <div className={`contact-header-wrap ${isHeaderVisible ? 'is-animated' : ''}`} ref={headerRef}>
-            {/* Top Status Tag (Matching Navbar borderless code bracket format) */}
-            <div className="contact-code-tag">
-              <span className="code-bracket">&lt;/</span>
-              <span className="status-text">Available for New Project</span>
-              <span className="code-bracket">&gt;</span>
+            {/* Left Side: Availability Code Tag + Editorial Headline */}
+            <div className="contact-header-left">
+              <div className="contact-code-tag">
+                <span className="code-bracket">&lt;/</span>
+                <span className="status-text">Available for New Project</span>
+                <span className="code-bracket">&gt;</span>
+              </div>
+
+              <h2 className="contact-headline">
+                HAVE A PROJECT
+                <br />
+                IN MIND?
+              </h2>
             </div>
 
-            {/* Headline */}
-            <h2 className="contact-headline">HAVE A PROJECT IN MIND?</h2>
+            {/* Center: Vertical Separating Line + Animated Wrap-Around Arrow SVG */}
+            <div
+              className={`contact-header-separator ${isWrapArrowActive ? 'is-wrapping' : ''}`}
+              aria-hidden="true"
+            >
+              <svg
+                className="contact-wrap-svg"
+                viewBox="0 0 120 160"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <defs>
+                  <linearGradient id={dividerGradId} x1="60" y1="6" x2="60" y2="154" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
+                    <stop offset="14%" stopColor="currentColor" stopOpacity="0.28" />
+                    <stop offset="86%" stopColor="currentColor" stopOpacity="0.28" />
+                    <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+                  </linearGradient>
 
-            {/* Value Proposition Description */}
-            <p className="contact-subtext">
-              Together, we can create something clear and impactful. Let's collaborate to bring our
-              ideas to life in a way that resonates with everyone.
-            </p>
+                  {/* Animated overpass mask so front wrap segments pass cleanly in front of the divider */}
+                  <mask
+                    id={dividerMaskId}
+                    maskUnits="userSpaceOnUse"
+                    maskContentUnits="userSpaceOnUse"
+                    x="0"
+                    y="0"
+                    width="120"
+                    height="160"
+                  >
+                    <rect x="0" y="0" width="120" height="160" fill="#ffffff" />
+                    <path
+                      className="wrap-mask-front-1"
+                      d="M 10 42 C 36 32, 82 40, 82 62"
+                      stroke="#000000"
+                      strokeWidth="8"
+                      strokeLinecap="round"
+                      pathLength="100"
+                    />
+                    <path
+                      className="wrap-mask-front-2"
+                      d="M 38 90 C 38 118, 82 118, 108 110"
+                      stroke="#000000"
+                      strokeWidth="8"
+                      strokeLinecap="round"
+                      pathLength="100"
+                    />
+                  </mask>
 
-            {/* Primary Action Button */}
-            <div className="contact-cta-wrapper">
-              <button className="contact-cta-btn" onClick={scrollToForm}>
-                <span>Contact Me</span>
-                <svg 
-                  width="15" 
-                  height="15" 
-                  viewBox="0 0 24 24" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  strokeWidth="2.5" 
-                  strokeLinecap="round" 
+                  {/* Underpass mask so the back wrap segment tucks cleanly behind the vertical divider */}
+                  <mask
+                    id={backMaskId}
+                    maskUnits="userSpaceOnUse"
+                    maskContentUnits="userSpaceOnUse"
+                    x="0"
+                    y="0"
+                    width="120"
+                    height="160"
+                  >
+                    <rect x="0" y="0" width="120" height="160" fill="#ffffff" />
+                    <line x1="60" y1="6" x2="60" y2="154" stroke="#000000" strokeWidth="7" />
+                  </mask>
+                </defs>
+
+                {/* Layer 1: Back loop wrapping BEHIND the vertical separator */}
+                <path
+                  className="wrap-arrow-back"
+                  d="M 82 62 C 82 82, 38 70, 38 90"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  pathLength="100"
+                  mask={`url(#${backMaskId})`}
+                />
+
+                {/* Layer 2: Vertical Separating Line (grouped with full-canvas bounds for cross-browser mask safety) */}
+                <g mask={`url(#${dividerMaskId})`}>
+                  <rect x="0" y="0" width="120" height="160" fill="transparent" />
+                  <line
+                    className="wrap-vertical-divider"
+                    x1="60"
+                    y1="6"
+                    x2="60"
+                    y2="154"
+                    stroke={`url(#${dividerGradId})`}
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    pathLength="100"
+                  />
+                </g>
+
+                {/* Layer 3: Origin anchor + Front wrap segments + Arrowhead */}
+                <circle className="wrap-arrow-origin" cx="10" cy="42" r="2.75" fill="currentColor" />
+
+                <path
+                  className="wrap-arrow-front-1"
+                  d="M 10 42 C 36 32, 82 40, 82 62"
+                  stroke="currentColor"
+                  strokeWidth="2.15"
+                  strokeLinecap="round"
+                  pathLength="100"
+                />
+
+                <path
+                  className="wrap-arrow-front-2"
+                  d="M 38 90 C 38 118, 82 118, 108 110"
+                  stroke="currentColor"
+                  strokeWidth="2.15"
+                  strokeLinecap="round"
+                  pathLength="100"
+                />
+
+                <path
+                  className="wrap-arrow-head"
+                  d="M 96.5 106.7 L 108 110 L 100.4 119.2"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
                   strokeLinejoin="round"
-                >
-                  <line x1="7" y1="17" x2="17" y2="5"></line>
-                  <polyline points="5 12 12 5 19 12"></polyline>
-                </svg>
-              </button>
+                  pathLength="100"
+                />
+              </svg>
+            </div>
+
+            {/* Right Side: Value Proposition Description + Primary CTA */}
+            <div className="contact-header-right">
+              <p className="contact-subtext">
+                Together, we can create something clear and impactful. Let's collaborate to bring our
+                ideas to life in a way that resonates with everyone.
+              </p>
+
+              <div className="contact-cta-wrapper">
+                <button className="contact-cta-btn" onClick={scrollToForm}>
+                  <span>Contact Me</span>
+                  <svg 
+                    width="15" 
+                    height="15" 
+                    viewBox="0 0 24 24" 
+                    fill="none" 
+                    stroke="currentColor" 
+                    strokeWidth="2.5" 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round"
+                  >
+                    <line x1="7" y1="17" x2="17" y2="5"></line>
+                    <polyline points="5 12 12 5 19 12"></polyline>
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
         )}

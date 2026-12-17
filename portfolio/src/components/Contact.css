@@ -193,14 +193,181 @@
   transform: translateY(0);
 }
 
-/* Header Content Wrap (Home Page) */
+/* Header Content Wrap (Home Page — Split 2-Column with Vertical Separator & Wrap Arrow) */
 .contact-header-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) 124px minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 1.25rem;
+  box-sizing: border-box;
+}
+
+.contact-header-left {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.contact-header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 1.35rem;
+  min-width: 0;
+}
+
+/* Center Vertical Separating Line + Animated Wrap-Around Arrow SVG */
+.contact-header-separator {
+  position: relative;
+  display: flex;
   align-items: center;
-  text-align: center;
-  gap: 1.15rem;
-  width: 100%;
+  justify-content: center;
+  width: 124px;
+  height: 164px;
+  color: #0f172a;
+  pointer-events: none;
+  user-select: none;
+}
+
+.contact-wrap-svg {
+  width: 120px;
+  height: 160px;
+  display: block;
+  overflow: visible;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s ease;
+}
+
+/* Resting hidden states before entering the viewport window */
+.wrap-vertical-divider,
+.wrap-arrow-front-1,
+.wrap-mask-front-1,
+.wrap-arrow-back,
+.wrap-arrow-front-2,
+.wrap-mask-front-2,
+.wrap-arrow-head {
+  stroke-dasharray: 102;
+  stroke-dashoffset: 102;
+  opacity: 0;
+}
+
+.wrap-arrow-origin {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+}
+
+/* Choreographed wrap-around sequence triggered whenever the header is in the viewport window */
+.contact-header-separator.is-wrapping .wrap-vertical-divider {
+  animation: wrapDividerDraw 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
+}
+
+.contact-header-separator.is-wrapping .wrap-arrow-origin {
+  animation: wrapOriginPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) 0.32s forwards;
+}
+
+.contact-header-separator.is-wrapping .wrap-arrow-front-1,
+.contact-header-separator.is-wrapping .wrap-mask-front-1 {
+  animation: wrapSegmentDraw 0.44s cubic-bezier(0.35, 0, 0.65, 1) 0.38s forwards;
+}
+
+.contact-header-separator.is-wrapping .wrap-arrow-back {
+  animation: wrapBackDraw 0.34s linear 0.8s forwards;
+}
+
+.contact-header-separator.is-wrapping .wrap-arrow-front-2,
+.contact-header-separator.is-wrapping .wrap-mask-front-2 {
+  animation: wrapSegmentDraw 0.46s cubic-bezier(0.22, 1, 0.36, 1) 1.12s forwards;
+}
+
+.contact-header-separator.is-wrapping .wrap-arrow-head {
+  animation: wrapSegmentDraw 0.26s cubic-bezier(0.16, 1, 0.3, 1) 1.5s forwards;
+}
+
+@keyframes wrapDividerDraw {
+  0% {
+    stroke-dashoffset: 102;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes wrapOriginPop {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes wrapSegmentDraw {
+  0% {
+    stroke-dashoffset: 102;
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes wrapBackDraw {
+  0% {
+    stroke-dashoffset: 102;
+    opacity: 0;
+  }
+  2% {
+    opacity: 0.42;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.42;
+  }
+}
+
+/* Reduced motion accessibility: show completed vertical separator and wrapped arrow cleanly */
+@media (prefers-reduced-motion: reduce) {
+  .wrap-vertical-divider,
+  .wrap-arrow-front-1,
+  .wrap-mask-front-1,
+  .wrap-arrow-front-2,
+  .wrap-mask-front-2,
+  .wrap-arrow-head {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    animation: none !important;
+  }
+
+  .wrap-arrow-back {
+    stroke-dashoffset: 0;
+    opacity: 0.42;
+    animation: none !important;
+  }
+
+  .wrap-arrow-origin {
+    opacity: 1;
+    transform: scale(1);
+    animation: none !important;
+  }
 }
 
 /* Top Status Code Tag (Borderless, </> wrapper matching Navbar) */
@@ -208,7 +375,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.4rem 0;
+  padding: 0.25rem 0;
   background: transparent;
   border: none;
   box-shadow: none;
@@ -249,12 +416,12 @@
 /* Headline matching Instrument Serif typography */
 .contact-headline {
   font-family: var(--font-heading);
-  font-size: clamp(2.2rem, 4.2vw, 3.5rem);
+  font-size: clamp(2.35rem, 4.1vw, 3.6rem);
   font-weight: 400;
   color: #0f172a;
   text-transform: uppercase;
   letter-spacing: -0.015em;
-  line-height: 1.12;
+  line-height: 1.05;
   margin: 0;
   opacity: 0;
   transform: translateY(-26px);
@@ -275,13 +442,13 @@
   }
 }
 
-/* Subtext (Reduced) */
+/* Subtext (Right Column) */
 .contact-subtext {
-  font-size: clamp(0.92rem, 1.25vw, 1.05rem);
-  line-height: 1.62;
+  font-size: clamp(0.95rem, 1.25vw, 1.06rem);
+  line-height: 1.66;
   color: #475569;
-  max-width: 620px;
-  margin: 0 auto;
+  max-width: 440px;
+  margin: 0;
   font-weight: 400;
   opacity: 0;
   transform: translateY(22px);
@@ -304,7 +471,7 @@
 
 /* Primary Action Button (Contact Me ↗) */
 .contact-cta-wrapper {
-  margin: 0.15rem 0;
+  margin: 0;
   opacity: 0;
   transform: scale(0.92) translateY(16px);
 }
@@ -839,9 +1006,62 @@
 
 
 /* Responsive Rules */
+@media (max-width: 1024px) {
+  .contact-header-wrap {
+    grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .contact-header-separator {
+    width: 104px;
+    height: 146px;
+  }
+
+  .contact-wrap-svg {
+    width: 102px;
+    height: 140px;
+  }
+}
+
 @media (max-width: 860px) {
   .contact-section {
     padding: 4.5rem 1.25rem 2.5rem 1.25rem;
+  }
+
+  .contact-header-wrap {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 0.35rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .contact-header-left,
+  .contact-header-right {
+    align-items: center;
+    text-align: center;
+  }
+
+  .contact-header-right {
+    gap: 1.15rem;
+  }
+
+  .contact-subtext {
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  .contact-header-separator {
+    width: 156px;
+    height: 106px;
+    margin: 0.15rem 0;
+  }
+
+  /* Rotate seamlessly so the divider bridges horizontally and the arrow wraps downward toward the description & CTA */
+  .contact-wrap-svg {
+    width: 106px;
+    height: 142px;
+    transform: rotate(90deg) scaleY(-1);
   }
 
   .contact-section.contact-page-standalone {
