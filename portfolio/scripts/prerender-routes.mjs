@@ -6,14 +6,14 @@
  * <link rel="canonical">, Open Graph, and Twitter tags) into every public
  * route in `dist/`:
  *   - / (dist/index.html)
- *   - /work (dist/work/index.html)
- *   - /service (dist/service/index.html)
- *   - /contact (dist/contact/index.html)
- *   - /project/:id (dist/project/<id>/index.html)
+ *   - /work (dist/work.html)
+ *   - /service (dist/service.html)
+ *   - /contact (dist/contact.html)
+ *   - /project/:id (dist/project/<id>.html)
  *
- * Non-JS fetchers (AI link readers, social crawlers, first-wave search bots)
- * receive complete, readable portfolio content immediately, while React
- * cleanly mounts the full interactive application on load.
+ * Writing flat `.html` files (instead of `<route>/index.html`) lets Netlify
+ * serve clean extensionless URLs with `200 OK` and zero trailing-slash 301
+ * redirects, matching sitemap.xml and canonical URLs identically.
  */
 
 import fs from 'node:fs/promises';
@@ -381,9 +381,10 @@ function injectHeadAndBody(templateHtml, seo, bodyHtml) {
 
 async function writeRouteHtml(routePath, html) {
   const normalized = routePath.replace(/^\/+|\/+$/g, '');
-  const targetDir = normalized ? path.join(DIST_DIR, normalized) : DIST_DIR;
-  await fs.mkdir(targetDir, { recursive: true });
-  const targetFile = path.join(targetDir, 'index.html');
+  const targetFile = normalized
+    ? path.join(DIST_DIR, `${normalized}.html`)
+    : path.join(DIST_DIR, 'index.html');
+  await fs.mkdir(path.dirname(targetFile), { recursive: true });
   await fs.writeFile(targetFile, html, 'utf8');
   return path.relative(DIST_DIR, targetFile).replace(/\\/g, '/');
 }

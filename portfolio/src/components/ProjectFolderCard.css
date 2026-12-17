@@ -221,6 +221,7 @@
 
 .folder-preview-card {
   position: absolute;
+  display: block;
   bottom: 4px;
   width: 132px;
   height: 162px;
@@ -241,6 +242,7 @@
   pointer-events: none;
   cursor: pointer;
   text-align: left;
+  text-decoration: none;
 }
 
 /* Open Folder State: Cards spring upward and fan smoothly apart */

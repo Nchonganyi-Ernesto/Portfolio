@@ -374,17 +374,14 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
                     transitionDelay: `${staggerDelay}s`,
                   }}
                 >
-                  <div
+                  <a
+                    href={`/project/${project.id}`}
                     className="project-image-wrapper"
-                    onClick={() => handleCardClick(project)}
-                    role="button"
-                    tabIndex={0}
                     aria-label={`View full case study of ${project.title}`}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        handleCardClick(project);
-                      }
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      e.preventDefault();
+                      handleCardClick(project);
                     }}
                   >
                     <img
@@ -397,7 +394,7 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
 
                     <div
                       className="project-view-badge"
-                      aria-label={`View details of ${project.title}`}
+                      aria-hidden="true"
                     >
                       <svg
                         className="view-icon-svg"
@@ -415,17 +412,21 @@ export default function Work({ onSelectProject, isStandalonePage = false }) {
                       </svg>
                       <span className="view-badge-label">View Project</span>
                     </div>
-                  </div>
+                  </a>
 
                   <div className="project-info">
                     <h3 className="project-title">
-                      <button
-                        type="button"
+                      <a
+                        href={`/project/${project.id}`}
                         className="project-title-btn"
-                        onClick={() => handleCardClick(project)}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                          e.preventDefault();
+                          handleCardClick(project);
+                        }}
                       >
                         {project.title}
-                      </button>
+                      </a>
                     </h3>
 
                     <p className="project-desc">{project.description}</p>

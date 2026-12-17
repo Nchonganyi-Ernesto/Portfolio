@@ -122,16 +122,25 @@ function FolderBackPlate({ gradientId }) {
  */
 function FolderProjectPreview({ project, folderId, fanVars, isFolderOpen, onSelect }) {
   const shortName = project.name || project.title.split(' - ')[0];
+  const projectHref = `/project/${project.id}`;
 
   const handleClick = (e) => {
-    if (!isFolderOpen) return;
+    if (!isFolderOpen) {
+      e.preventDefault();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      e.stopPropagation();
+      return;
+    }
+    e.preventDefault();
     e.stopPropagation();
     onSelect(project, folderId);
   };
 
   return (
-    <button
-      type="button"
+    <a
+      href={projectHref}
       className="folder-preview-card"
       style={fanVars}
       onClick={handleClick}
@@ -155,7 +164,7 @@ function FolderProjectPreview({ project, folderId, fanVars, isFolderOpen, onSele
         <span className="folder-preview-name">{shortName}</span>
         <span className="folder-preview-year">{project.year}</span>
       </div>
-    </button>
+    </a>
   );
 }
 

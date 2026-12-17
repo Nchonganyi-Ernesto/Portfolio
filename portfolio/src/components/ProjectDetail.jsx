@@ -602,18 +602,15 @@ export default function ProjectDetail({ project, onBack, onSelectProject }) {
 
           <div className="detail-bottom-projects-grid">
             {[prevProject, nextProject].map((item, idx) => (
-              <div
+              <a
                 key={item.id}
+                href={`/project/${item.id}`}
                 className="bottom-project-card"
                 style={{ '--card-idx': idx }}
-                onClick={() => onSelectProject(item)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectProject(item);
-                  }
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onSelectProject(item);
                 }}
                 aria-label={`View project: ${item.name || item.title}`}
               >
@@ -663,7 +660,7 @@ export default function ProjectDetail({ project, onBack, onSelectProject }) {
                     </div>
                   )}
                 </div>
-              </div>
+              </a>
             ))}
           </div>
 
